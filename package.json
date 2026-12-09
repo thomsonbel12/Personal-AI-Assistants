@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "import:exercises": "tsx scripts/import-exercises.ts"
+    "import:exercises": "tsx scripts/import-exercises.ts",
+    "start": "node scripts/start.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.7",
