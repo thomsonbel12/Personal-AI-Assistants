@@ -3,53 +3,72 @@
 	let { data } = $props();
 	const s = $derived(data.summary);
 	const catName = (id: number | null) => data.categories.find((c) => c.id === id)?.name ?? 'Chưa phân loại';
+	const max = $derived(Math.max(1, ...s.spend.byCategory.map((c) => c.totalVnd)));
 </script>
 
-<main>
-	<h1>Hôm nay</h1>
-	<p>{data.weekdayName}, {s.date}</p>
+<div class="page">
+	<header>
+		<h1>Hôm nay</h1>
+		<p>{s.date}</p>
+	</header>
 
-	<section>
-		<h2>Tập luyện</h2>
+	<div class="card">
+		<div class="week">
+			{#each data.week as d}
+				<div class="day" class:today={d.today}>
+					{d.label}
+					<b>{d.dayOfMonth}</b>
+					<span class="dot" class:done={d.done} class:plan={!d.done && d.planned}></span>
+				</div>
+			{/each}
+		</div>
+	</div>
+
+	<div class="card">
 		{#if s.workout}
-			<p><strong>{s.workout.label}</strong> — {s.workout.exerciseCount} bài</p>
+			<div class="today">
+				<div class="badge">⚡</div>
+				<div class="grow">
+					<small>Hôm nay</small>
+					<strong>{s.workout.label}</strong>
+					<small>{s.workout.exerciseCount} bài tập</small>
+				</div>
+				<form method="POST" action="/gym?/startSession"><button class="btn-primary">Bắt đầu</button></form>
+			</div>
 		{:else}
-			<p>Hôm nay nghỉ (chưa có lịch tập). <a href="/gym">Đặt lịch</a></p>
+			<div class="today">
+				<div class="badge">☾</div>
+				<div class="grow"><small>Hôm nay</small><strong>Ngày nghỉ</strong></div>
+				<a class="btn" href="/gym">Đặt lịch</a>
+			</div>
 		{/if}
-		<form method="POST" action="/gym?/startSession"><button>Bắt đầu buổi tập</button></form>
-	</section>
+	</div>
 
-	<section>
+	<div class="card">
 		<h2>Chi tiêu</h2>
-		<form method="POST" action="/expenses?/parse">
-			<input name="text" placeholder="ăn trưa 45k" />
-			<button>Thêm</button>
+		<form method="POST" action="/expenses?/parse" class="row">
+			<input class="grow" name="text" placeholder="ăn trưa 45k" />
+			<button class="btn-primary">Thêm</button>
 		</form>
-		<dl>
-			<dt>Hôm nay</dt><dd>{formatVnd(s.spend.today)}</dd>
-			<dt>Tuần này</dt><dd>{formatVnd(s.spend.week)}</dd>
-			<dt>Tháng này</dt><dd>{formatVnd(s.spend.month)}</dd>
-		</dl>
-		{#if s.spend.byCategory.length}
-			<ul>
-				{#each s.spend.byCategory as c}
-					<li>{catName(c.categoryId)}: {formatVnd(c.totalVnd)}</li>
-				{/each}
-			</ul>
+		<div class="tiles">
+			<div class="tile"><small>Hôm nay</small><b>{formatVnd(s.spend.today)}</b></div>
+			<div class="tile"><small>Tuần này</small><b>{formatVnd(s.spend.week)}</b></div>
+			<div class="tile"><small>Tháng này</small><b>{formatVnd(s.spend.month)}</b></div>
+		</div>
+		{#each s.spend.byCategory as c}
+			<div class="cat">
+				<div><span>{catName(c.categoryId)}</span><span class="muted">{formatVnd(c.totalVnd)}</span></div>
+				<div class="bar"><i style="width: {(c.totalVnd / max) * 100}%"></i></div>
+			</div>
 		{:else}
-			<p>Chưa có khoản chi nào trong tháng.</p>
-		{/if}
-		<p><a href="/expenses">Xem tất cả</a></p>
-	</section>
+			<p class="muted">Chưa có khoản chi nào trong tháng.</p>
+		{/each}
+	</div>
 
-	<nav><a href="/gym">Gym</a> · <a href="/expenses">Chi tiêu</a></nav>
-</main>
-
-<style>
-	main { max-width: 40rem; margin: 0 auto; padding: 1rem; font-family: system-ui, sans-serif; }
-	section { border: 1px solid #ddd; border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 1rem 0; }
-	form { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
-	input[name='text'] { flex: 1; font-size: 1.1rem; padding: 0.6rem; }
-	dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; }
-	dd { margin: 0; text-align: right; }
-</style>
+	{#if data.weight}
+		<div class="card">
+			<small>Cân nặng · {data.weight.date}</small>
+			<div><b style="font-size: 1.6rem">{data.weight.kg}</b> kg</div>
+		</div>
+	{/if}
+</div>
