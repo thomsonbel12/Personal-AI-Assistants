@@ -24,7 +24,8 @@ function toNumber(raw: string): number {
 }
 
 const MULTIPLIER: Record<string, number> = { k: 1000, tr: 1_000_000, trieu: 1_000_000, d: 1 };
-const WITH_SUFFIX = /(\d+(?:[.,]\d+)*)\s*(trieu|tr|k|d)(?![a-z])/;
+// "1tr2" = 1.2 million and "2k5" = 2,500: digits right after tr/k are the decimal part.
+const WITH_SUFFIX = /(\d+(?:[.,]\d+)*)\s*(?:(trieu|tr|k)(\d{1,3})?|(d))(?![a-z])/;
 const BARE = /\d+(?:[.,]\d{3})*/;
 
 export function parseExpense(text: string, now: Date): ParseResult {
@@ -37,7 +38,8 @@ export function parseExpense(text: string, now: Date): ParseResult {
 	let span: [number, number] | null = null;
 	const m = WITH_SUFFIX.exec(folded);
 	if (m) {
-		amountVnd = Math.round(toNumber(m[1]) * MULTIPLIER[m[2]]);
+		const unit = MULTIPLIER[m[2] ?? m[4]];
+		amountVnd = Math.round((toNumber(m[1]) + (m[3] ? Number('0.' + m[3]) : 0)) * unit);
 		span = [m.index, m.index + m[0].length];
 	} else {
 		const b = BARE.exec(folded);

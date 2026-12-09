@@ -12,7 +12,11 @@ describe('parseExpense', () => {
 		['1.5tr xe', 1_500_000, 'xe'],
 		['1,5 triệu xe', 1_500_000, 'xe'],
 		['50.000d phở', 50000, 'phở'],
-		['2 trieu tien nha', 2_000_000, 'tien nha']
+		['2 trieu tien nha', 2_000_000, 'tien nha'],
+		['1tr2 xe', 1_200_000, 'xe'],
+		['1tr25 xe', 1_250_000, 'xe'],
+		['2k5 keo', 2500, 'keo'],
+		['cafe 45k5', 45500, 'cafe']
 	])('%s -> %i', (text, amount, note) => {
 		const r = parseExpense(text, NOW);
 		expect(r).toMatchObject({ ok: true, amountVnd: amount, note });
