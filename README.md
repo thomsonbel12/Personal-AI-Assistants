@@ -2,6 +2,11 @@
 
 Ứng dụng cá nhân (miễn phí, tự chạy trên máy bạn): theo dõi **gym** và **chi tiêu**, có trang tổng kết hôm nay. Email, tin nhắn, Facebook, YouTube sẽ làm sau.
 
+## Yêu cầu
+
+- **Node.js 22 LTS** (có file `.nvmrc`) và git.
+- Không dùng Node quá mới (ví dụ 26): thư viện SQLite chưa có bản dựng sẵn, `npm install` sẽ đòi Python và công cụ build C++ rồi báo lỗi `node-gyp`.
+
 ## Chạy
 
 ```bash
