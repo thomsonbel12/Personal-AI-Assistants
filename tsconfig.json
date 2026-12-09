@@ -1,5 +1,6 @@
 {
 	"extends": "$app/tsconfig",
+	"compilerOptions": { "checkJs": false },
 	"include": ["src", "test", "scripts", "*"],
-	"exclude": ["src/service-worker"]
+	"exclude": ["src/service-worker", "build"]
 }
