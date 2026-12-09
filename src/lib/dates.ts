@@ -20,3 +20,10 @@ export function monthRange(date: string): { from: string; to: string } {
 export function formatVnd(n: number): string {
 	return new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
 }
+
+/** 0 = Sunday ... 6 = Saturday, for a YYYY-MM-DD date. */
+export function weekdayOf(date: string): number {
+	return new Date(date + 'T00:00:00Z').getUTCDay();
+}
+
+export const WEEKDAY_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
