@@ -1,4 +1,5 @@
 import { localDate, shiftDays } from '../dates';
+import { fold } from '../text';
 
 export type ParseResult =
 	| {
@@ -15,13 +16,6 @@ const CATEGORY_HINTS: Record<string, string[]> = {
 	drink: ['cafe', 'caphe', 'tra', 'bia'],
 	transport: ['grab', 'xang', 'taxi', 'xe', 'be']
 };
-
-/** Lowercase, strip Vietnamese diacritics, keeping string length 1:1 with the input. */
-function fold(s: string): string {
-	return [...s.normalize('NFC')]
-		.map((c) => (c === 'đ' || c === 'Đ' ? 'd' : c.normalize('NFD')[0].toLowerCase()))
-		.join('');
-}
 
 function toNumber(raw: string): number {
 	// "50.000" / "1,200,000" are thousands groups; "1.5" / "1,5" are decimals.
