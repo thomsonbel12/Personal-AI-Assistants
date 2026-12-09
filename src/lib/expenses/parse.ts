@@ -1,3 +1,5 @@
+import { localDate, shiftDays } from '../dates';
+
 export type ParseResult =
 	| {
 			ok: true;
@@ -7,8 +9,6 @@ export type ParseResult =
 			categoryHint: string | null;
 	  }
 	| { ok: false; reason: 'no_amount' | 'empty' };
-
-const TZ = 'Asia/Ho_Chi_Minh';
 
 const CATEGORY_HINTS: Record<string, string[]> = {
 	food: ['an', 'com', 'pho', 'bun', 'banh', 'nhau'],
@@ -21,15 +21,6 @@ function fold(s: string): string {
 	return [...s.normalize('NFC')]
 		.map((c) => (c === 'đ' || c === 'Đ' ? 'd' : c.normalize('NFD')[0].toLowerCase()))
 		.join('');
-}
-
-function localDate(now: Date): string {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now);
-}
-
-function shiftDays(date: string, delta: number): string {
-	const [y, m, d] = date.split('-').map(Number);
-	return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
 }
 
 function toNumber(raw: string): number {
